@@ -70,3 +70,4 @@ For a retry demo, remove **Excel-Imported** from the same test message while kee
 Open **Executions** in Apps Script and look for the Gmail message ID. Validation errors add **Excel-Needs-Review**. Send a corrected workbook in a new email. A temporary Google or Supabase error leaves the message eligible for another poll. Leave the message in the inbox until it has been imported.
 
 If the installer reports HTTP 401 or 403, check the project URL, secret key, and whether the schema ran in that same project. For HTTP 404, check that the Data API is enabled, the table exists, and the `public` schema is exposed. Open the Supabase dashboard and restore the project if its Free instance has paused. Keep the API key offscreen during the call.
+"# gmail-to-supabase-automation" 

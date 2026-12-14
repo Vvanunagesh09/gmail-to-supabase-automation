@@ -1,4 +1,4 @@
-# Gmail to Supabase assessment
+# Gmail-to-Supabase Automation
 
 Google Apps Script checks a dedicated Gmail inbox every minute. It reads Excel attachments, converts them to temporary Google Sheets, maps the offer columns by header, and inserts rows into Supabase. Messages whose attachments all match previously registered files receive `Excel-Duplicate`. A message with at least one accepted workbook receives `Excel-Imported`.
 
@@ -13,7 +13,7 @@ The original timed test imported **1,216 rows in 55.5 seconds**. A separate synt
 5. In **Project Settings → Script properties**, add `SUPABASE_URL` (the `https://…supabase.co` project URL) and `SUPABASE_SECRET_KEY` (the `sb_secret_…` value). Keep the project private and enter the key directly in Script Properties.
 6. Select `installAutomation` in the editor's function dropdown and click **Run**. Review and grant access using the assessment Gmail account. Check for **Inbox polling installed.** in the execution log and confirm that **Triggers** shows one time-driven trigger for `pollInbox`. Running the installer again preserves the original start time and checks for an existing trigger.
 
-## Run the interview demo
+## Run the demo
 
 1. Open the assessment inbox, Apps Script **Executions**, and the Supabase **SQL Editor**. For a fresh import demo, use workbooks with file contents the upgraded importer has never registered. Send them from a second mailbox with a unique subject such as **Assessment live test**.
 2. Wait for the time-driven execution. Refresh Gmail for the **Excel-Imported** label and Supabase for the inserted rows. Let the scheduled trigger do the import so the timing reflects the automation.
@@ -69,5 +69,16 @@ For a retry demo, remove **Excel-Imported** from the same test message while kee
 
 Open **Executions** in Apps Script and look for the Gmail message ID. Validation errors add **Excel-Needs-Review**. Send a corrected workbook in a new email. A temporary Google or Supabase error leaves the message eligible for another poll. Leave the message in the inbox until it has been imported.
 
-If the installer reports HTTP 401 or 403, check the project URL, secret key, and whether the schema ran in that same project. For HTTP 404, check that the Data API is enabled, the table exists, and the `public` schema is exposed. Open the Supabase dashboard and restore the project if its Free instance has paused. Keep the API key offscreen during the call.
-"# gmail-to-supabase-automation" 
+If the installer reports HTTP 401 or 403, check the project URL, secret key, and whether the schema ran in that same project. For HTTP 404, check that the Data API is enabled, the table exists, and the `public` schema is exposed. Open the Supabase dashboard and restore the project if its Free instance has paused. Keep the secret key only in Apps Script Script Properties — never commit it to this repository or share it in screenshots.
+
+## Limitations & roadmap
+
+- **Inbox scope:** only inbox messages from installation time onward are checked, using message-level Gmail labels; older mail and other folders are not imported. Next: an optional backfill mode with an explicit date range.
+- **Workbook shape:** only `.xlsx` and `.xls` attachments are handled, and each populated worksheet needs a header row with EAN, Description and Price (EUR) (Brand and Quantity are optional). Next: header-alias mapping so renamed columns still import.
+- **Polling, not push:** Apps Script time-driven triggers run at a one-minute interval and are subject to scheduling delays and quotas, so import latency is best-effort. Next: log poll-to-import latency per message and alert on repeated failures.
+- **Duplicate detection is byte-exact:** SHA-256 fingerprinting catches identical files even when renamed, but editing or resaving a workbook changes its fingerprint and it can import again. Next: row-level content hashing to catch re-saved duplicates.
+- **No automated tests yet:** header mapping and duplicate logic are verified with the synthetic workbooks in `synthetic-test-data/`. Next: extract the pure parsing/mapping functions and add unit tests plus CI.
+
+## Author
+
+**Divya Anu Sri Valavala** — AI & Automation Engineer in Dubai, Master of Applied AI student at the University of Wollongong in Dubai. Portfolio: https://divyavalavalapportfolio.netlify.app
